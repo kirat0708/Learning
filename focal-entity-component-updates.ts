@@ -303,3 +303,38 @@ export class EntityDisambiguationFocalEntityComponent
   </div>
   */
 }
+
+
+private mergeLeftPanelEntities(): void {
+    const leftPanelKeys = new Set(
+      this.leftPanelSelectedEntities.map(e => `${e.peId}__${e.name}`)
+    );
+
+    // Keep backend entities + left-panel-selected entities
+    let current = this.bucketedEntities().filter(e => {
+      const key = `${e.peId}__${e.name}`;
+      return this.backendEntityKeys.has(key) || leftPanelKeys.has(key);
+    });
+
+    // UNCHECK backend entities that are no longer selected on the left panel
+    current = current.map(e => {
+      const key = `${e.peId}__${e.name}`;
+      const isInLeftPanel = leftPanelKeys.has(key);
+      if (!isInLeftPanel && e.isSelected) {
+        return { ...e, isSelected: false };
+      }
+      return e;
+    });
+
+    // Add new left-panel selections that aren't already in the table (checkbox unchecked)
+    const currentKeys = new Set(current.map(e => `${e.peId}__${e.name}`));
+    this.leftPanelSelectedEntities.forEach(leftEntity => {
+      const key = `${leftEntity.peId}__${leftEntity.name}`;
+      if (!currentKeys.has(key)) {
+        current = [...current, { ...leftEntity, isSelected: false }];
+      }
+    });
+
+    this.bucketedEntities.set(current);
+  }
+
