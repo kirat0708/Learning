@@ -486,3 +486,28 @@ Add to your component SCSS files:
 | Child (Focal) | Added `toggleConfirmation()` method | Handles checkbox in middle panel |
 | Child (Focal) | Added new table column | Shows confirmation checkbox |
 | Both | Added empty state component | Shows disambiguation message |
+
+
+
+private mergeLeftPanelEntities(): void {
+    const leftPanelKeys = new Set(
+      this.leftPanelSelectedEntities.map(e => `${e.peId}__${e.name}`)
+    );
+
+    // Keep all backend entities + any left-panel-selected entities
+    let current = this.bucketedEntities().filter(e => {
+      const key = `${e.peId}__${e.name}`;
+      return this.backendEntityKeys.has(key) || leftPanelKeys.has(key);
+    });
+
+    // Add new left-panel selections that aren't already in the table (checkbox unchecked)
+    const currentKeys = new Set(current.map(e => `${e.peId}__${e.name}`));
+    this.leftPanelSelectedEntities.forEach(leftEntity => {
+      const key = `${leftEntity.peId}__${leftEntity.name}`;
+      if (!currentKeys.has(key)) {
+        current = [...current, { ...leftEntity, isSelected: false }];
+      }
+    });
+
+    this.bucketedEntities.set(current);
+  }
